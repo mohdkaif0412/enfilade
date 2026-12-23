@@ -9,7 +9,8 @@ export const config = {
    * True allows search indexing and publishes local business structured data.
    */
   isLive: false,
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  /** Your own domain if set, otherwise the address Vercel gives the project. */
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000"),
 };
 
 export const studio = {

@@ -44,7 +44,7 @@ Until that variable is set, nothing is delivered. The form says so and offers Wh
 ## Deploying to Vercel
 
 1. Push this folder to a Git repository and import it in Vercel. The defaults are correct.
-2. Add `NEXT_PUBLIC_SITE_URL` and `ENQUIRY_WEBHOOK_URL` under Settings, Environment Variables.
+2. Add `ENQUIRY_WEBHOOK_URL` under Settings, Environment Variables. Add `NEXT_PUBLIC_SITE_URL` once you have your own domain; until then the site uses the address Vercel gives it.
 3. Deploy. Redeploy after changing either variable.
 
 ## The 3D room
