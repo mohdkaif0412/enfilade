@@ -4,11 +4,10 @@ import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode, 
 import * as THREE from "three";
 import { isTall } from "@/lib/device";
 import { Enfilade } from "./Enfilade";
-import { Furniture } from "./Furniture";
 import { LIVING, finishedFrame, smooth, storyFrame, range, type RoomFrame } from "./frame";
-import { Lights } from "./Lights";
-import { useRoomMaterials } from "./materials";
-import { Shell } from "./Shell";
+import { useRoomAssets } from "./assets";
+import { lightRig } from "./baked";
+import { Breeze, Room } from "./Room";
 
 // React Three Fiber still creates a THREE.Clock; drop that one deprecation notice only.
 THREE.setConsoleFunction((type, message, ...rest) => {
@@ -21,35 +20,36 @@ type Key = [number, number, number, number, number, number, number, number, numb
 /** Living-room keys are written as a share of the time spent there. */
 const living = (keys: Key[]) => keys.map(([p, ...k]) => [p * LIVING, ...k] as Key);
 /** From facing the arch to the last window, glancing into each room on the way. */
-const walk = (fov: number, back: number): Key[] => [
-  [0.645, 1.58, 1.42, 1.9 + back, 1.6, 1.4, -4, fov, 0, 0],
-  [0.7, 1.6, 1.42, 1.1 + back, 1.6, 1.4, -5, fov, 0, 0],
-  [0.785, 1.6, 1.42, -3.1, 1.42, 1.32, -7.4, fov + 9, 0, 0],
-  [0.845, 1.6, 1.42, -6.4, 1.6, 1.36, -11, fov + 9, 0, 0],
-  [0.89, 1.6, 1.42, -8.6, 1.72, 1.34, -12.6, fov + 9, 0, 0],
-  [0.94, 1.6, 1.42, -11.2, 1.6, 1.38, -15.3, fov + 7, 0, 0],
-  [1.0, 1.6, 1.42, -14.1, 1.6, 1.42, -18, fov, 0, 0],
+const walk = (fov: number, back: number, wide: number): Key[] => [
+  [0.645, 1.6, 1.48, 1.75 + back, 1.6, 1.42, -4, fov, 0, 0],
+  [0.7, 1.62, 1.5, 0.9 + back, 1.6, 1.42, -5, fov, 0, 0],
+  [0.785, 1.6, 1.5, -3.05, 1.5, 1.38, -7.4, fov + wide, 0, 0],
+  [0.845, 1.6, 1.5, -6.3, 1.6, 1.42, -11, fov + wide, 0, 0],
+  [0.89, 1.6, 1.5, -8.5, 1.66, 1.4, -12.6, fov + wide, 0, 0],
+  [0.94, 1.6, 1.5, -11.2, 1.6, 1.42, -15.3, fov + wide * 0.8, 0, 0],
+  [1.0, 1.6, 1.5, -14.0, 1.6, 1.5, -18, fov, 0, 0],
 ];
+/** Lenses run from about 40 mm at the start to 28 mm among the rooms, at standing eye level. */
 const WIDE: Key[] = [
   ...living([
-    [0.0, 0.0, 1.5, 10.1, 0.0, 1.5, -2, 24, 0, 0],
-    [0.12, 0.0, 1.5, 9.7, 0.0, 1.5, -2, 24, 0, 0],
-    [0.38, -0.1, 1.45, 7.4, -0.05, 1.32, -2, 25, 0, 0],
-    [0.62, 0.7, 1.28, 6.0, -0.35, 0.98, -1.6, 28, 0, 0],
-    [0.8, 0.95, 1.26, 5.2, -0.3, 1.02, -1.6, 30, 0, 0],
+    [0.0, 0.0, 1.5, 7.76, 0.0, 1.5, -2, 33.5, 0, 0],
+    [0.12, 0.0, 1.5, 7.5, 0.0, 1.5, -2, 33.5, 0, 0],
+    [0.38, -0.05, 1.5, 5.6, -0.05, 1.32, -2, 34, 0, 0],
+    [0.62, 0.55, 1.45, 4.82, -0.3, 1.02, -1.6, 35.5, 0, 0],
+    [0.8, 0.85, 1.45, 4.3, -0.22, 1.05, -1.6, 36.5, 0, 0],
   ]),
-  ...walk(36, 0),
+  ...walk(38, 0, 5),
 ];
 const TALL: Key[] = [
   ...living([
     [0.0, 0.45, 1.45, 11.4, 0.45, 1.45, -2, 34, 0, -0.17],
     [0.11, 0.45, 1.45, 11.2, 0.45, 1.45, -2, 34, 0, -0.17],
-    [0.22, 0.1, 1.45, 8.2, 0.1, 1.4, -2, 34, 0, 0.07],
-    [0.4, -0.3, 1.45, 7.3, -0.35, 1.35, -2, 35, 0, 0.09],
-    [0.62, -0.35, 1.45, 6.6, -0.6, 1.15, -1.4, 37, 0, 0.09],
-    [0.8, -0.1, 1.42, 6.3, -0.5, 1.15, -1.4, 37, 0, 0.09],
+    [0.22, 0.1, 1.47, 8.2, 0.1, 1.4, -2, 34, 0, 0.07],
+    [0.4, -0.3, 1.48, 7.3, -0.35, 1.33, -2, 35, 0, 0.09],
+    [0.62, -0.35, 1.48, 6.6, -0.6, 1.13, -1.4, 37, 0, 0.09],
+    [0.8, -0.1, 1.46, 6.3, -0.5, 1.13, -1.4, 37, 0, 0.09],
   ]),
-  ...walk(44, 0.4),
+  ...walk(44, 0.4, 5),
 ];
 
 function sample(keys: Key[], p: number, out: number[]) {
@@ -76,7 +76,7 @@ function sample(keys: Key[], p: number, out: number[]) {
 
 function Director({ progress, frame, still }: { progress: RefObject<number>; frame: RefObject<RoomFrame>; still: boolean }) {
   const p = useRef(-1), k = useRef<number[]>([]), ptr = useRef({ x: 0, y: 0 });
-  const { gl, size } = useThree();
+  const size = useThree((s) => s.size);
   const look = useMemo(() => new THREE.Vector3(), []);
   useFrame((state, dt) => {
     const cam = state.camera as THREE.PerspectiveCamera;
@@ -90,22 +90,20 @@ function Director({ progress, frame, still }: { progress: RefObject<number>; fra
     const aspect = size.width / size.height;
     const tall = isTall();
     const v = sample(tall ? TALL : WIDE, p.current, k.current);
-    // on squarer screens, step back so the room keeps its width
+    // on squarer screens, use a wider lens so the room keeps its width. The still scales by exactly the same amount.
     const fit = tall ? Math.max(1, 0.462 / aspect) : Math.max(1, Math.min(1.5, 1.6 / aspect));
     const wide = 1 - smooth(range(p.current, 0.62 * LIVING, 0.64));
-    const back = (v[3] - 2) * (fit - 1) * wide;
     const drift = still || tall ? 0 : 1 - smooth(range(p.current, 0.8 * LIVING, 0.66));
     ptr.current.x = THREE.MathUtils.damp(ptr.current.x, state.pointer.x * drift, 3, step);
     ptr.current.y = THREE.MathUtils.damp(ptr.current.y, state.pointer.y * drift, 3, step);
-    cam.position.set(v[1] + ptr.current.x * 0.14, v[2] + ptr.current.y * 0.05, v[3] + back);
+    cam.position.set(v[1] + ptr.current.x * 0.14, v[2] + ptr.current.y * 0.05, v[3]);
     cam.lookAt(look.set(v[4], v[5], v[6]));
-    cam.fov = v[7];
+    cam.fov = THREE.MathUtils.RAD2DEG * 2 * Math.atan(Math.tan((v[7] * THREE.MathUtils.DEG2RAD) / 2) * (1 + (fit - 1) * wide));
     cam.setViewOffset(size.width, size.height, v[8] * size.width, v[9] * size.height, size.width, size.height);
     cam.updateProjectionMatrix();
 
-    gl.shadowMap.needsUpdate = true;
     const settling = p.current !== target || Math.abs(ptr.current.x - state.pointer.x * drift) > 0.002 || Math.abs(ptr.current.y - state.pointer.y * drift) > 0.002;
-    if (settling) state.invalidate();
+    if (settling) { motion.busy = true; state.invalidate(); }
   }, -1);
   return null;
 }
@@ -155,27 +153,31 @@ export function Kick({ kick }: { kick: RefObject<() => void> }) {
 
 function World({ progress, kick, lite, still, onReady }: SceneProps) {
   const frame = useRef<RoomFrame>(finishedFrame());
-  const mats = useRoomMaterials();
+  const rig = useMemo(() => lightRig(), []);
+  const { tex, living: scene } = useRoomAssets(lite, "story");
   return (
     <>
       <Director progress={progress} frame={frame} still={still} />
-      <Lights frame={frame} lite={lite} />
-      <Shell frame={frame} mats={mats} through />
-      <Furniture frame={frame} mats={mats} lite={lite} />
-      <Enfilade frame={frame} mats={mats} />
+      <Room frame={frame} rig={rig} tex={tex} scene={scene} />
+      <Enfilade frame={frame} rig={rig} tex={tex} lite={lite} still={still} />
+      <Breeze rig={rig} on={!still && !lite} />
       <Kick kick={kick} />
       <Ready onReady={onReady} />
     </>
   );
 }
 
+/** Frame times only say something about the device while the picture is moving; the idle breeze is drawn slowly on purpose. */
+export const motion = { busy: false };
+
 /** Full sharpness by default; steps down once or twice if the device cannot keep up. */
 function KeepSmooth() {
   const setDpr = useThree((s) => s.setDpr), seen = useRef({ n: 0, slow: 0, drops: 0, last: 0 });
   useFrame((state) => {
-    const s = seen.current, now = performance.now(), dt = now - s.last;
+    const s = seen.current, now = performance.now(), dt = now - s.last, moving = motion.busy;
     s.last = now;
-    if (dt > 250 || s.drops > 1) return; // a pause between scrolls, not a slow frame
+    motion.busy = false;
+    if (!moving || dt > 250 || s.drops > 1) return; // a pause between scrolls, not a slow frame
     s.n++;
     if (dt > 26) s.slow++;
     if (s.n < 45) return;
@@ -191,13 +193,13 @@ export function RoomCanvas({ still = false, camera, children }: { still?: boolea
   return (
     <Canvas
       frameloop="demand"
-      shadows={{ type: THREE.PCFShadowMap, autoUpdate: false }}
       dpr={[1, 2]}
-      gl={{ antialias: true, alpha: true, powerPreference: "high-performance", preserveDrawingBuffer: still }}
+      gl={{ antialias: true, alpha: false, powerPreference: "high-performance", preserveDrawingBuffer: still }}
       camera={{ near: 0.05, far: 40, ...camera }}
       onCreated={({ gl }) => {
-        gl.toneMapping = THREE.NeutralToneMapping;
-        gl.toneMappingExposure = 0.92;
+        gl.setClearColor("#e9e6dc"); // the page colour, which shows above the room on upright screens
+        gl.toneMapping = THREE.AgXToneMapping;
+        gl.toneMappingExposure = 1.25;
       }}
       aria-hidden
     >
@@ -218,7 +220,7 @@ export default function StoryScene(props: SceneProps) {
     return () => { m.onProgress = () => {}; };
   }, [onProgress]);
   return (
-    <RoomCanvas still={props.still} camera={{ fov: 24, position: [0, 1.5, 9.3] }}>
+    <RoomCanvas still={props.still} camera={{ fov: 33.5, position: [0, 1.5, 7.76] }}>
       <World {...props} />
     </RoomCanvas>
   );

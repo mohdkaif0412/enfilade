@@ -49,37 +49,44 @@ Until that variable is set, nothing is delivered. The form says so and offers Wh
 
 ## The 3D room
 
+The rooms are modelled in Blender and their light is worked out there too. The site stores that light in layers (daylight, sun, each lamp) and mixes them, so day can turn into evening, lamps come on one by one, and walls, floor and sofa can take any colour. No lights or shadows are calculated in the browser, which is why it stays fast.
+
 - `src/three/frame.ts`: room size, and the scroll timeline as a pure function of progress, which is why it reverses exactly.
 - `src/three/StoryScene.tsx`: camera keyframes, separate for wide and tall screens.
-- `src/three/Enfilade.tsx`: the three rooms beyond the arch. `ENFILADE` in `frame.ts` sets their size, and `LIVING` how much of the scroll is spent before the walk through them.
+- `src/three/Room.tsx`: the living room. `ARRIVE` sets when each piece settles, `DAY` and `EVE` how bright each layer is.
+- `src/three/Enfilade.tsx`: the three rooms beyond the arch, fetched once the living room is on screen.
 - `src/three/StudioScene.tsx`: the material studio.
-- `src/three/Shell.tsx`, `Furniture.tsx`, `pieces.ts`, `materials.ts`, `Lights.tsx`: the room itself.
+- `src/three/baked.ts`: the one shader. `src/three/surfaces.ts`: colour, roughness and texture of every material.
+- `public/room`: models, light and textures. `public/room/lite` is the smaller set for phones.
 
-Frames are drawn only when something changes, so an idle or off-screen room uses no GPU time. Reduced motion, missing WebGL and disabled JavaScript all get still images.
+Frames are drawn only when something changes, plus a slow breeze in the curtains and leaves on desktop while the room is on screen. Sharpness drops if a device cannot keep up. Reduced motion, missing WebGL and disabled JavaScript all get still images.
 
 ### The loader
 
 `src/components/Loader.tsx` covers the home page while the 3D room loads, and lifts once the room is drawn. It shows once per browser session, never waits longer than `LONGEST_WAIT` (9 seconds, in `src/components/Story.tsx`), and is skipped for reduced motion and disabled JavaScript. If a 3D file fails to load, the page opens with still images instead. To see it again, open the site in a new private window.
 
-### Regenerating images
+### Regenerating images and rooms
 
-These need Google Chrome installed. Start `npm run dev -- -p 3417` first, or set `BASE`.
+Stills of the live room need Google Chrome. Start `npm run dev -- -p 3417` first, or set `BASE`.
 
 ```bash
-node scripts/render-posters.mjs          # hero and studio stills; rerun after changing the room
-node scripts/render-og.mjs               # social images
-node scripts/make-floors.mjs             # terracotta, terrazzo, kota and cork textures
-cd tools/render && npm install
-export OIDN=/path/to/oidnDenoise        # see below
-node render.mjs --views main --raw --samples 72 --scale 1.6 --jobs 1   # about 2 to 3 minutes each
-node render.mjs --views detail --samples 72 --scale 1.25 --jobs 1
-node render.mjs --views wide --samples 72 --scale 1.2 --jobs 1
-node render.mjs --scenes process --views visit,layout,materials,build,handover --samples 48 --scale 1.2 --jobs 1 --out ../../public/process
-node render.mjs --scenes monsoon-kitchen --views main --samples 14 --scale 0.5 --out /tmp/preview
+node scripts/render-posters.mjs     # hero and studio stills; rerun after any change to the room
+node scripts/make-swatches.mjs      # studio swatches
+node scripts/render-og.mjs          # social images
+node scripts/make-floors.mjs        # terracotta, terrazzo, kota and cork textures
 ```
 
-`OIDN` points to the command-line tool in [Intel Open Image Denoise](https://github.com/RenderKit/oidn/releases), a free download. Without it the images still render, but come out softer and grainier.
+Rooms and project pictures need Blender 4.5, `toktx` from KTX-Software 4.4, and the Poly Haven files listed in `CREDITS.md` (glTF, 1K) in one folder as `models/<name>/` and `tex/<name>_{diff,nor,rough}.jpg`.
 
-`tools/render` has its own dependencies and is not part of the website build.
+```bash
+export BLENDER=/path/to/blender TOKTX=/path/to/toktx ASSETS=/path/to/assets
+tools/bake/run.sh /tmp/rooms                       # model, bake, pack, compress: about 5 minutes on an M-series Mac
+tools/bake/run.sh /tmp/rooms bpe living,solo       # rebake only some groups
+export DRAWN=/tmp/rooms/drawn
+tools/stills/all.sh /tmp/stills                    # all project and process pictures
+node scripts/place-stills.mjs /tmp/stills          # compress them into public/
+```
+
+Furniture is in `tools/bake/furniture.py`, the live rooms in `tools/bake/rooms.py`, the six project rooms in `tools/stills/sets.py`.
 
 Asset sources are in [CREDITS.md](CREDITS.md).

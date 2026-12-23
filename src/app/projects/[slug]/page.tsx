@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ViewTransition } from "react";
 import { BeforeAfter } from "@/components/BeforeAfter";
 import { projectBySlug, projects } from "@/content/site";
 import { pageMeta } from "@/lib/seo";
@@ -34,7 +35,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
         </div>
       </header>
 
-      <div className="mt-12 md:px-[4.5vw]"><div className="wrap"><BeforeAfter before={p.images.before} after={p.images.main} /></div></div>
+      <div className="mt-12 md:px-[4.5vw]"><div className="wrap"><ViewTransition name={`room-${p.slug}`} share="room" default="none"><div><BeforeAfter before={p.images.before} after={p.images.main} /></div></ViewTransition></div></div>
 
       <section className="px-5 pt-20 md:px-[4.5vw] md:pt-28">
         <div className="wrap grid gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] md:gap-20">

@@ -25,12 +25,12 @@ export function storyFrame(scroll: number, out: RoomFrame): RoomFrame {
   out.plaster = range(p, 0.15, 0.4);
   out.furnish = range(p, 0.38, 0.64);
   out.evening = smooth(range(p, 0.62, 0.78));
-  out.open = smooth(range(p, 0.62, 0.78));
+  out.open = smooth(range(p, 0.46, 0.62));
   out.lamps = range(p, 0.66, 0.8);
   return out;
 }
 
-export const finishedFrame = (evening = 0): RoomFrame => ({ floor: 1, plaster: 1, furnish: 1, lamps: evening, evening, open: 0 });
+export const finishedFrame = (evening = 0): RoomFrame => ({ floor: 1, plaster: 1, furnish: 1, lamps: evening, evening, open: 1 });
 
 /** Room dimensions in metres. */
 export const ROOM = {

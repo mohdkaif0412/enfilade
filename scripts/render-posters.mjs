@@ -26,9 +26,14 @@ await Promise.all(
       await page.locator(".studio-stage").scrollIntoViewIfNeeded();
       await page.waitForSelector('.studio-canvas[data-ready="true"]', { timeout: 45000 });
       await page.waitForTimeout(1500);
-      const buf = await page.locator(".studio-canvas").screenshot();
+      const shot = await page.locator(".studio-canvas").screenshot(), { width, height } = await sharp(shot).metadata();
+      const buf = await sharp(shot).extract({ left: 4, top: 4, width: width - 8, height: height - 8 }).png().toBuffer(); // without the half pixels of page at its edges
       await save(buf, "studio", "wide", s.quality);
       await sharp(buf).resize({ width: 1500 }).webp({ quality: 78, effort: 6 }).toFile(`${dir}studio-tall.webp`);
+      // the evening room is only needed for its swatch
+      await page.evaluate(() => document.querySelector('input[name=studio-light][value=evening]').click());
+      await page.waitForTimeout(3000);
+      await sharp(await page.locator(".studio-canvas").screenshot()).resize({ width: 1600 }).webp({ quality: 85 }).toFile(new URL("../tools/textures/studio-evening.webp", import.meta.url).pathname);
       await page.close();
     }
     if (only === "studio") return;

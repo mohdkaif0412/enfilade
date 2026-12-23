@@ -130,7 +130,7 @@ export const projects: Project[] = [
     ],
     images: pictures("house-of-cane", {
       main: "Tall living room with a wall of cane screens, two linen sofas and a large paper lantern",
-      before: "The double-height room before work, bare concrete with two tall window openings",
+      before: "The double-height room before work, bare concrete with a tall window opening",
       detail: "Folding cane screens in pale oak frames behind the arm of a linen sofa",
       wide: "Seating around a round oak table, with sunlight falling across a pale rug",
     }),
@@ -151,7 +151,7 @@ export const projects: Project[] = [
     ],
     images: pictures("the-quiet-office", {
       main: "Studio office with a cork wall, felt ceiling baffles and a shared ash desk near a large window",
-      before: "The office unit before work, a plain concrete room with two windows",
+      before: "The office unit before work, a plain concrete room with a large window opening",
       detail: "Ash desk with a black task lamp, stacked books and a felt screen against the cork wall",
       wide: "The shared table seen from the window, with shelving at the far end",
     }),

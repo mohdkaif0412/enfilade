@@ -3,10 +3,10 @@ export const looks = {
   walls: {
     label: "Walls",
     options: [
-      { id: "lime-white", name: "Lime white", colour: "#efeade" },
-      { id: "clay-pink", name: "Clay pink", colour: "#d3a08a" },
-      { id: "deep-green", name: "Deep green", colour: "#4b6153" },
-      { id: "ink-blue", name: "Ink blue", colour: "#3d4f63" },
+      { id: "lime-white", name: "Lime white", colour: "#efeade", image: "/swatches/wall-lime-white.webp" },
+      { id: "clay-pink", name: "Clay pink", colour: "#d3a08a", image: "/swatches/wall-clay-pink.webp" },
+      { id: "deep-green", name: "Deep green", colour: "#4b6153", image: "/swatches/wall-deep-green.webp" },
+      { id: "ink-blue", name: "Ink blue", colour: "#3d4f63", image: "/swatches/wall-ink-blue.webp" },
     ],
   },
   floor: {
@@ -21,17 +21,17 @@ export const looks = {
   sofa: {
     label: "Sofa",
     options: [
-      { id: "linen", name: "Natural linen", colour: "#e6dcc8" },
-      { id: "rust", name: "Rust", colour: "#a9553a" },
-      { id: "olive", name: "Olive", colour: "#7a7c52" },
-      { id: "charcoal", name: "Charcoal", colour: "#4a4d4c" },
+      { id: "linen", name: "Natural linen", colour: "#e6dcc8", image: "/swatches/sofa-linen.webp" },
+      { id: "rust", name: "Rust", colour: "#a9553a", image: "/swatches/sofa-rust.webp" },
+      { id: "olive", name: "Olive", colour: "#7a7c52", image: "/swatches/sofa-olive.webp" },
+      { id: "charcoal", name: "Charcoal", colour: "#4a4d4c", image: "/swatches/sofa-charcoal.webp" },
     ],
   },
   light: {
     label: "Light",
     options: [
-      { id: "day", name: "Day", colour: "#dfe9ee" },
-      { id: "evening", name: "Evening", colour: "#e8a45c" },
+      { id: "day", name: "Day", colour: "#dfe9ee", image: "/swatches/light-day.webp" },
+      { id: "evening", name: "Evening", colour: "#e8a45c", image: "/swatches/light-evening.webp" },
     ],
   },
 } as const;

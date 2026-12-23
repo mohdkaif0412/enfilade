@@ -1,13 +1,26 @@
 # Credits
 
-All third-party 3D assets are CC0 (public domain) from Poly Haven, https://polyhaven.com.
+Everything third-party in the 3D scenes and pictures is CC0 (public domain) from Poly Haven, https://polyhaven.com. CC0 asks for no attribution; it is recorded here so the source of every file is clear.
 
-**Models** (simplified, Meshopt-compressed, WebP textures): `brass_pot_01`, `brass_vase_01`, `brass_vase_03`, `potted_plant_01`, `potted_plant_02`, `wicker_basket_02`
+**Models** (simplified, recoloured where noted, Meshopt-compressed; each page is `https://polyhaven.com/a/<name>`)
 
-**Textures** (1K, converted to WebP; `_tint` files are neutralised versions made by `scripts/tint-maps.mjs`): `teak_veneer`, `oak_veneer_01`, `rough_linen`, `clay_plaster`, `concrete_wall_008`, `concrete_floor_02`
+| Model | Used as | Licence |
+|---|---|---|
+| `potted_plant_02` | Monstera in a clay pot | CC0 |
+| `pachira_aquatica_01` | Money tree | CC0 |
+| `calathea_orbifolia_01` | Calathea | CC0 |
+| `planter_pot_clay` | Pot for the money tree | CC0 |
+| `ceramic_vase_01`, `_02`, `_04` | Jars and vases, reglazed | CC0 |
+| `brass_pot_01`, `brass_vase_01`, `brass_vase_03` | Brass vessels | CC0 |
+| `modern_wooden_cabinet` | Sideboard in the green room | CC0 |
+| `modern_ceiling_lamp_01` | Globe light in the bedroom | CC0 |
 
-**Made for this project:** terracotta, terrazzo, kota stone and cork textures (`scripts/make-floors.mjs`); the cane weave and dhurrie (`src/three/canvasTextures.ts`); all furniture, lamps, windows and rooms (`src/three`, `tools/render`).
+**Textures** (CC0): `teak_veneer`, `oak_veneer_01`, `rough_linen`, `clay_plaster`, `concrete_wall_008`, `concrete_floor_02`, `wool_boucle`
 
-**Project images** are renders of the 3D sets in `tools/render`, made with [three-gpu-pathtracer](https://github.com/gkjohnson/three-gpu-pathtracer) (MIT) and cleaned with [Intel Open Image Denoise](https://github.com/RenderKit/oidn) (Apache 2.0).
+**Made for this project:** the sofa, cane and dining chairs, tables, lamps, bed, windows, doors, curtains, rug, books and all the rooms (`tools/bake`, `tools/stills`; Poly Haven has no sofa or cane chair that suited them); the chair cane, dhurrie, prints and wear map (`tools/bake/textures.py`); terracotta, terrazzo, kota stone and cork (`scripts/make-floors.mjs`).
+
+**Light** in the live rooms was computed in [Blender](https://www.blender.org) Cycles and stored in textures. **Project and process pictures** are Cycles renders of concept rooms, not photographs.
+
+**Shipped code:** the Basis Universal transcoder in `public/basis` (Binomial LLC, Apache 2.0), copied from three.js.
 
 **Fonts** (SIL Open Font License, via `next/font`): Anek Latin by Ek Type, Hind by Indian Type Foundry.

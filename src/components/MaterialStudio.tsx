@@ -16,7 +16,7 @@ export function MaterialStudio({ poster }: { poster: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [turn, setTurn] = useState(0);
   const stage = useRef<HTMLDivElement>(null);
-  const view = useRef({ turn: 0, tilt: 0 });
+  const view = useRef<{ turn: number; tilt: number; touched?: boolean }>({ turn: 0, tilt: 0 });
   const kick = useRef<() => void>(() => {});
   const drag = useRef<{ x: number; y: number; turn: number; tilt: number } | null>(null);
 
@@ -36,6 +36,7 @@ export function MaterialStudio({ poster }: { poster: ReactNode }) {
   }, []);
 
   const aim = (t: number, tilt = view.current.tilt) => {
+    view.current.touched = true;
     view.current.turn = Math.min(LIMIT, Math.max(-LIMIT, t));
     view.current.tilt = Math.min(0.24, Math.max(-0.03, tilt));
     setTurn(view.current.turn);

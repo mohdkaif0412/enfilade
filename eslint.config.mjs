@@ -9,6 +9,6 @@ const config = [
     files: ["src/three/**"],
     rules: { "react-hooks/immutability": "off" },
   },
-  { ignores: [".next/**", "next-env.d.ts", "node_modules/**"] },
+  { ignores: [".next/**", "next-env.d.ts", "node_modules/**", "public/basis/**"] },
 ];
 export default config;
