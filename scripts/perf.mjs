@@ -1,0 +1,32 @@
+// Scroll frame rate, LCP, reversibility and console check against a production server.
+import { chromium } from "playwright";
+const base = process.env.BASE ?? "http://localhost:3418";
+const which = process.argv[2] ?? "wide";
+const b = await chromium.launch({ channel: "chrome", args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] });
+const tall = which === "tall";
+const ctx = await b.newContext(tall ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true } : { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+const page = await ctx.newPage();
+const logs = [];
+page.on("console", (m) => logs.push(m.type() + ": " + m.text().slice(0, 200)));
+page.on("pageerror", (e) => logs.push("pageerror: " + e.message));
+let bytes = 0;
+page.on("response", async (r) => { bytes += Number(r.headers()["content-length"] ?? 0); });
+if (tall) await (await ctx.newCDPSession(page)).send("Emulation.setCPUThrottlingRate", { rate: 4 });
+await page.addInitScript(() => { new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__lcp = [Math.round(e.startTime), e.element?.tagName]; }).observe({ type: "largest-contentful-paint", buffered: true }); });
+await page.goto(base, { waitUntil: "load" });
+await page.waitForSelector('.stage-canvas[data-ready="true"]', { timeout: 40000 });
+await page.waitForTimeout(800);
+const at = async (y) => { await page.evaluate((y) => window.scrollTo(0, y), y); await page.waitForTimeout(1200); return page.locator(".stage").screenshot(); };
+const y = await page.evaluate(() => document.querySelector(".story").offsetHeight * 0.4);
+const before = await at(y);
+const fps = await page.evaluate(() => new Promise((done) => {
+  const max = document.querySelector(".story").offsetHeight - innerHeight, t0 = performance.now(), d = [];
+  let last = t0;
+  const step = (t) => { d.push(t - last); last = t; const k = (t - t0) / 9000; window.scrollTo(0, max * (k < 0.5 ? k * 2 : 2 - k * 2)); if (k < 1) requestAnimationFrame(step); else done(d.slice(2)); };
+  requestAnimationFrame(step);
+}));
+const after = await at(y);
+fps.sort((a, b) => a - b);
+const q = (p) => fps[Math.floor(fps.length * p)].toFixed(1) + "ms";
+console.log(which, { avgFps: Math.round(1000 / (fps.reduce((a, b) => a + b) / fps.length)), p50: q(0.5), p95: q(0.95), p99: q(0.99), lcp: await page.evaluate(() => window.__lcp), reversible: before.equals(after), transferredKB: Math.round(bytes / 1024), logs });
+await b.close();
