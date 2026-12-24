@@ -1,5 +1,5 @@
 // Compresses the packed rooms for the site: node encode.mjs <pack dir> <texture sources> <drawn textures> <models dir> <public/room>
-// TOKTX points at KTX-Software's toktx.
+// TOKTX points at KTX-Software's toktx. SKIP_TEXTURES=1 leaves the surface textures as they are.
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { createRequire } from "node:module";
@@ -49,7 +49,8 @@ async function ktx([name, src, colour, big, small, q]) {
 const queue = [...TEX], worker = async () => { for (let t; (t = queue.shift()); ) await ktx(t); };
 
 import { NodeIO } from "@gltf-transform/core";
-import { weld } from "@gltf-transform/functions";
+import { weld, simplifyPrimitive } from "@gltf-transform/functions";
+import { MeshoptSimplifier } from "meshoptimizer";
 /** Drops what a material never reads and stores the rest in as few bits as it needs. The shader undoes the UV scale (UV_SPAN). */
 const UV_SPAN = 16, OWN_UV = new Set(["art", "rug", "cane", "leaf_a", "leaf_b", "leaf_c", "pot_b", "cabinet"]), NO_UV = /^(wall|floor|ceiling|reveal|solid|brass|bulb|enamel|shade)/;
 async function slim(from, to) {
@@ -63,6 +64,13 @@ async function slim(from, to) {
   }
   await doc.transform(weld()); await io.write(to, doc);
 }
+/** Frames, arches and walls have few triangles and long straight edges: thinning them bends the edge and slides the light along it. */
+const KEEP = /^(wall|reveal|ceiling|floor|teak|oak|rug)/;
+async function lighten(from, to) {
+  await MeshoptSimplifier.ready; const io = new NodeIO(), doc = await io.read(from);
+  for (const mesh of doc.getRoot().listMeshes()) for (const p of mesh.listPrimitives()) if (!KEEP.test(p.getMaterial().getName())) simplifyPrimitive(p, { simplifier: MeshoptSimplifier, ratio: 0.5, error: 0.0012 });
+  await io.write(to, doc);
+}
 const cli = path.resolve("node_modules/@gltf-transform/cli/bin/cli.js");
 const glb = ["living", "rooms"].map(async (n) => {
   const a = path.join(tmp, n + "-1.glb"), b = path.join(tmp, n + "-2.glb");
@@ -71,10 +79,10 @@ const glb = ["living", "rooms"].map(async (n) => {
   fs.copyFileSync(b, full(n + ".glb"));
   // phones get about half the triangles
   const c = path.join(tmp, n + "-3.glb"), d = path.join(tmp, n + "-4.glb");
-  await run("node", [cli, "simplify", a, c, "--ratio", "0.5", "--error", "0.0012"]);
+  await lighten(a, c);
   await run("node", [cli, "meshopt", c, d, "--level", "high", "--quantize-position", "13", "--quantize-normal", "8", "--quantize-texcoord", "12", "--quantize-generic", "8"]);
   fs.copyFileSync(d, lite(n + ".glb"));
 });
 fs.copyFileSync(path.join(pack, "light.json"), "src/three/light.json");
-await Promise.all([...light, ...glb, worker(), worker(), worker()]);
+await Promise.all([...light, ...glb, ...(process.env.SKIP_TEXTURES ? [] : [worker(), worker(), worker()])]);
 fs.rmSync(tmp, { recursive: true });

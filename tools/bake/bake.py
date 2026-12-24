@@ -37,7 +37,7 @@ def denoise(a):
     s.view_settings.view_transform = 'Raw'; s.render.image_settings.file_format = 'OPEN_EXR'; s.render.image_settings.color_depth = '32'; f = f'{out}/_dn_{os.getpid()}.exr'; s.render.filepath = f
     bpy.ops.render.render(write_still=True, scene=s.name); r = bpy.data.images.load(f, check_existing=False); r.colorspace_settings.name = 'Non-Color'; q = np.empty(w * h * 4, np.float32); r.pixels.foreach_get(q)
     bpy.data.images.remove(r); bpy.data.images.remove(im); bpy.data.scenes.remove(s); os.remove(f); return q.reshape(h, w, 4)
-def save(name, a): np.save(f'{out}/{name}.npy', a[..., :3].astype(np.float16)); print('BAKED', name, a.shape, 'p50', np.percentile(a[..., :3], 50, axis=(0, 1)).round(3), 'p99.8', np.percentile(a[..., :3], 99.8, axis=(0, 1)).round(2), flush=True)
+def save(name, a): os.path.exists(f'{out}/raw_{name}.npy') and os.remove(f'{out}/raw_{name}.npy'); np.save(f'{out}/{name}.npy', a[..., :3].astype(np.float16)); print('BAKED', name, a.shape, 'p50', np.percentile(a[..., :3], 50, axis=(0, 1)).round(3), 'p99.8', np.percentile(a[..., :3], 99.8, axis=(0, 1)).round(2), flush=True)
 def hide(names, v=True):
     for g in names:
         for o in grp.get(g, []): o.hide_render = v

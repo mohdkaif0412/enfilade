@@ -82,6 +82,7 @@ Rooms and project pictures need Blender 4.5, `toktx` from KTX-Software 4.4, and 
 export BLENDER=/path/to/blender TOKTX=/path/to/toktx ASSETS=/path/to/assets
 tools/bake/run.sh /tmp/rooms                       # model, bake, pack, compress: about 5 minutes on an M-series Mac
 tools/bake/run.sh /tmp/rooms bpe living,solo       # rebake only some groups
+tools/bake/run.sh /tmp/rooms spe                   # only redo the light along cushion seams
 export DRAWN=/tmp/rooms/drawn
 tools/stills/all.sh /tmp/stills                    # all project and process pictures
 node scripts/place-stills.mjs /tmp/stills          # compress them into public/
